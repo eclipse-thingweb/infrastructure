@@ -193,7 +193,7 @@ services:
       - things_network
   tmc-release:
     image: ghcr.io/wot-oss/tmc:v0.1.5
-    command: ["serve", "--port", "8082"]
+    command: ["serve", "--port", "${TMC_PORT_RELEASE}"]
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.tmc-release.rule=Host(`${STACK_HOSTNAME}`) && PathPrefix(`/tmc-release`)"
@@ -203,9 +203,9 @@ services:
       - "traefik.http.routers.tmc-release.service=tmc-release"
       - "traefik.http.middlewares.tmc-release-strip.stripprefix.prefixes=/tmc-release"
       - "traefik.http.routers.tmc-release.middlewares=tmc-release-strip"
-      - "traefik.http.services.tmc-release.loadbalancer.server.port=8082"
+      - "traefik.http.services.tmc-release.loadbalancer.server.port=${TMC_PORT_RELEASE}"
     ports:
-      - "8082:8082"
+      - "${TMC_PORT_RELEASE}:${TMC_PORT_RELEASE}"
     volumes:
       - tmc_config:/root/.tm-catalog
     depends_on:
@@ -214,7 +214,7 @@ services:
       - things_network
   tmc-latest:
     image: ghcr.io/wot-oss/tmc:latest
-    command: ["serve", "--port", "8083"]
+    command: ["serve", "--port", "${TMC_PORT_LATEST}"]
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.tmc-latest.rule=Host(`${STACK_HOSTNAME}`) && PathPrefix(`/tmc-latest`)"
@@ -224,9 +224,9 @@ services:
       - "traefik.http.routers.tmc-latest.service=tmc-latest"
       - "traefik.http.middlewares.tmc-latest-strip.stripprefix.prefixes=/tmc-latest"
       - "traefik.http.routers.tmc-latest.middlewares=tmc-latest-strip"
-      - "traefik.http.services.tmc-latest.loadbalancer.server.port=8083"
+      - "traefik.http.services.tmc-latest.loadbalancer.server.port=${TMC_PORT_LATEST}"
     ports:
-      - "8083:8083"
+      - "${TMC_PORT_LATEST}:${TMC_PORT_LATEST}"
     volumes:
       - tmc_config:/root/.tm-catalog
     depends_on:
