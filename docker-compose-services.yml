@@ -3,7 +3,7 @@ services:
     image: traefik:v3.0
     labels:
       - traefik.enable=true
-      - traefik.http.routers.mydashboard.rule=Host(`traefik.plugfest.thingweb.io`)
+      - traefik.http.routers.mydashboard.rule=Host(`traefik.${STACK_HOSTNAME}`)
       - traefik.http.routers.mydashboard.service=api@internal
       - traefik.http.routers.mydashboard.middlewares=test-things-auth
     command:
@@ -133,10 +133,10 @@ services:
       - things_network
   loki:
     image: grafana/loki:2.9.2
-    # labels:
-    #   - "traefik.http.routers.loki.rule=Host(`loki.${STACK_HOSTNAME}`)"
-    #   - "traefik.http.routers.loki.service=loki"
-    #   - "traefik.http.services.loki.loadbalancer.server.port=${LOKI_PORT}"
+    labels:
+      - "traefik.http.routers.loki.rule=Host(`loki.${STACK_HOSTNAME}`)"
+      - "traefik.http.routers.loki.service=loki"
+      - "traefik.http.services.loki.loadbalancer.server.port=${LOKI_PORT}"
     ports:
       - "3100:3100"
     volumes:
@@ -186,9 +186,17 @@ services:
                git clone -b main https://github.com/wot-oss/thingmodels /root/.tm-catalog/siemens;
              fi &&
              echo '{\"repos\":{\"example-catalog\":{\"description\":\"\",\"loc\":\"/root/.tm-catalog/example-catalog\",\"type\":\"file\"},\"siemens\":{\"description\":\"\",\"loc\":\"/root/.tm-catalog/siemens\",\"type\":\"file\"}}}' > /root/.tm-catalog/config.json"
-
     volumes:
       - tmc_config:/root/.tm-catalog
+    networks:
+      - things_network
+  tmc-create-si:
+    image: ghcr.io/wot-oss/tmc:v0.1.5
+    command: ["create-si"]
+    volumes:
+      - tmc_config:/root/.tm-catalog
+    depends_on:
+      - tmc-init
     networks:
       - things_network
   tmc-release:
@@ -209,7 +217,7 @@ services:
     volumes:
       - tmc_config:/root/.tm-catalog
     depends_on:
-      - tmc-init
+      - tmc-create-si
     networks:
       - things_network
   tmc-latest:
@@ -230,7 +238,7 @@ services:
     volumes:
       - tmc_config:/root/.tm-catalog
     depends_on:
-      - tmc-init
+      - tmc-create-si
     networks:
       - things_network
 volumes:
